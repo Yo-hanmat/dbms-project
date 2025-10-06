@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ArtVault - Digital Art Marketplace</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .gradient-bg { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .art-card { transition: all 0.3s ease; }
+        .art-card:hover { transform: translateY(-5px); box-shadow: 0 20px 40px rgba(0,0,0,0.1); }
+        .bid-animation { animation: pulse 2s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-lg fixed w-full top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <h1 class="text-2xl font-bold text-gray-800 cursor-pointer" onclick="showHomePage()">ArtVault</h1>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <span id="userWelcome" class="text-gray-600 hidden"></span>
+                    <button id="loginBtn" onclick="showLoginPage()" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-medium transition-colors">
+                        Login
+                    </button>
+                    <button id="logoutBtn" onclick="logout()" class="bg-red-600 hover:bg-red-700 text-white px-6 py-2 rounded-lg font-medium transition-colors hidden">
+                        Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Home Page -->
+    <div id="homePage" class="min-h-screen">
+        <div class="gradient-bg min-h-screen flex items-center justify-center pt-16">
+            <div class="text-center text-white px-4">
+                <h1 class="text-6xl md:text-8xl font-bold mb-6">ArtVault</h1>
+                <p class="text-xl md:text-2xl mb-8 opacity-90">Discover, Buy & Sell Digital Masterpieces</p>
+                <div class="space-x-4">
+                    <button onclick="showLoginPage()" class="bg-white text-purple-600 px-8 py-3 rounded-lg font-semibold hover:bg-gray-100 transition-colors">
+                        Get Started
+                    </button>
+                    <button onclick="showGallery()" class="border-2 border-white text-white px-8 py-3 rounded-lg font-semibold hover:bg-white hover:text-purple-600 transition-colors">
+                        Browse Gallery
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Page -->
+    <div id="loginPage" class="min-h-screen pt-16 hidden">
+        <div class="gradient-bg min-h-screen flex items-center justify-center px-4">
+            <div class="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-md">
+                <h2 class="text-3xl font-bold text-center text-gray-800 mb-8">Welcome Back</h2>
+                <form id="loginForm" onsubmit="handleLogin(event)">
+                    <div class="mb-6">
+                        <label class="block text-gray-700 text-sm font-medium mb-2">Email Address</label>
+                        <input type="email" id="loginEmail" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    </div>
+                    <div class="mb-6">
+                        <label class="block text-gray-700 text-sm font-medium mb-2">Password</label>
+                        <input type="password" id="loginPassword" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    </div>
+                    <div class="mb-6">
+                        <label class="block text-gray-700 text-sm font-medium mb-2">I am a:</label>
+                        <select id="userType" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            <option value="">Select your role</option>
+                            <option value="artist">Artist</option>
+                            <option value="buyer">Buyer</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-lg font-semibold transition-colors">
+                        Sign In
+                    </button>
+                </form>
+                <p class="text-center text-gray-600 mt-6">
+                    Don't have an account? <a href="#" class="text-blue-600 hover:underline">Sign up</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Artist Dashboard -->
+    <div id="artistDashboard" class="min-h-screen pt-16 hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="mb-8">
+                <h2 class="text-3xl font-bold text-gray-800 mb-2">Artist Dashboard</h2>
+                <p class="text-gray-600">Manage your artworks and track your sales</p>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Upload Section -->
+                <div class="lg:col-span-1">
+                    <div class="bg-white rounded-xl shadow-lg p-6">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-4">Upload New Artwork</h3>
+                        <form id="uploadForm" onsubmit="handleUpload(event)">
+                            <div class="mb-4">
+                                <label class="block text-gray-700 text-sm font-medium mb-2">Artwork Title</label>
+                                <input type="text" id="artTitle" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div class="mb-4">
+                                <label class="block text-gray-700 text-sm font-medium mb-2">Description</label>
+                                <textarea id="artDescription" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 h-20"></textarea>
+                            </div>
+                            <div class="mb-4">
+                                <label class="block text-gray-700 text-sm font-medium mb-2">Upload Artwork Image</label>
+                                <input type="file" id="artworkImage" accept="image/*" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+                                <p class="text-xs text-gray-500 mt-1">Supported formats: JPG, PNG, GIF (Max 10MB)</p>
+                                <div id="imagePreview" class="mt-3 hidden">
+                                    <img id="previewImg" class="w-full h-32 object-cover rounded-lg border">
+                                </div>
+                            </div>
+                            <div class="mb-4">
+                                <label class="block text-gray-700 text-sm font-medium mb-2">Category</label>
+                                <select id="artCategory" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                                    <option value="">Select category</option>
+                                    <option value="digital">Digital Art</option>
+                                    <option value="handcraft">Handcraft</option>
+                                    <option value="3d">3D Art</option>
+                                    <option value="ai-generated">AI Generated</option>
+                                    <option value="photography">Photography</option>
+                                    <option value="illustration">Illustration</option>
+                                </select>
+                            </div>
+                            <div class="mb-4">
+                                <label class="block text-gray-700 text-sm font-medium mb-2">Price ($)</label>
+                                <input type="number" id="artPrice" required min="1" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div class="mb-4">
+                                <label class="block text-gray-700 text-sm font-medium mb-2">Sale Type</label>
+                                <select id="saleType" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" onchange="toggleAuctionFields()">
+                                    <option value="">Select sale type</option>
+                                    <option value="fixed">Fixed Price</option>
+                                    <option value="auction">24-Hour Auction</option>
+                                </select>
+                            </div>
+                            <div id="auctionFields" class="mb-4 hidden">
+                                <label class="block text-gray-700 text-sm font-medium mb-2">Starting Bid ($)</label>
+                                <input type="number" id="startingBid" min="1" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <button type="submit" class="w-full bg-green-600 hover:bg-green-700 text-white py-2 rounded-lg font-medium transition-colors">
+                                Upload Artwork
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- My Artworks -->
+                <div class="lg:col-span-2">
+                    <div class="bg-white rounded-xl shadow-lg p-6">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-4">My Artworks</h3>
+                        <div id="artistArtworks" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <!-- Artist's artworks will be displayed here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Buyer Gallery -->
+    <div id="buyerGallery" class="min-h-screen pt-16 hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="mb-8">
+                <h2 class="text-3xl font-bold text-gray-800 mb-2">Art Gallery</h2>
+                <p class="text-gray-600">Discover amazing artworks from talented artists</p>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+                <!-- Category Filter -->
+                <div class="lg:col-span-1">
+                    <div class="bg-white rounded-xl shadow-lg p-6 sticky top-24">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4">Categories</h3>
+                        <div class="space-y-2">
+                            <button onclick="filterCategory('all')" class="w-full text-left px-3 py-2 rounded-lg hover:bg-gray-100 transition-colors category-filter active">All Artworks</button>
+                            <button onclick="filterCategory('digital')" class="w-full text-left px-3 py-2 rounded-lg hover:bg-gray-100 transition-colors category-filter">Digital Art</button>
+                            <button onclick="filterCategory('handcraft')" class="w-full text-left px-3 py-2 rounded-lg hover:bg-gray-100 transition-colors category-filter">Handcraft</button>
+                            <button onclick="filterCategory('3d')" class="w-full text-left px-3 py-2 rounded-lg hover:bg-gray-100 transition-colors category-filter">3D Art</button>
+                            <button onclick="filterCategory('ai-generated')" class="w-full text-left px-3 py-2 rounded-lg hover:bg-gray-100 transition-colors category-filter">AI Generated</button>
+                            <button onclick="filterCategory('photography')" class="w-full text-left px-3 py-2 rounded-lg hover:bg-gray-100 transition-colors category-filter">Photography</button>
+                            <button onclick="filterCategory('illustration')" class="w-full text-left px-3 py-2 rounded-lg hover:bg-gray-100 transition-colors category-filter">Illustration</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Gallery Grid -->
+                <div class="lg:col-span-3">
+                    <div id="galleryGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                        <!-- Artworks will be displayed here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Checkout Page -->
+    <div id="checkoutPage" class="min-h-screen pt-16 hidden">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="bg-white rounded-2xl shadow-2xl overflow-hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-2">
+                    <!-- Artwork Display -->
+                    <div class="p-8 bg-gray-50">
+                        <h2 class="text-2xl font-bold text-gray-800 mb-6">Artwork Details</h2>
+                        <div id="checkoutArtwork" class="text-center">
+                            <!-- Artwork details will be displayed here -->
+                        </div>
+                    </div>
+                    
+                    <!-- Purchase Form -->
+                    <div class="p-8">
+                        <h2 class="text-2xl font-bold text-gray-800 mb-6">Complete Your Purchase</h2>
+                        <form id="paymentForm" onsubmit="processPayment(event)">
+                            <div class="mb-6">
+                                <h3 class="text-lg font-semibold text-gray-800 mb-4">Billing Information</h3>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-gray-700 text-sm font-medium mb-2">First Name</label>
+                                        <input type="text" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                                    </div>
+                                    <div>
+                                        <label class="block text-gray-700 text-sm font-medium mb-2">Last Name</label>
+                                        <input type="text" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                                    </div>
+                                </div>
+                                <div class="mt-4">
+                                    <label class="block text-gray-700 text-sm font-medium mb-2">Email Address</label>
+                                    <input type="email" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                                </div>
+                            </div>
+                            
+                            <div class="border-t pt-6">
+                                <div class="flex justify-between items-center mb-6">
+                                    <span class="text-xl font-semibold text-gray-800">Total:</span>
+                                    <span id="checkoutTotal" class="text-2xl font-bold text-green-600">$0</span>
+                                </div>
+                                <div class="flex space-x-4">
+                                    <button type="button" onclick="showGallery()" class="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-700 py-3 rounded-lg font-semibold transition-colors">
+                                        Back to Gallery
+                                    </button>
+                                    <button type="submit" class="flex-1 bg-green-600 hover:bg-green-700 text-white py-3 rounded-lg font-semibold transition-colors">
+                                        Complete Purchase
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Purchase Success Page -->
+    <div id="purchaseSuccess" class="min-h-screen pt-16 hidden">
+        <div class="gradient-bg min-h-screen flex items-center justify-center px-4">
+            <div class="bg-white rounded-2xl shadow-2xl p-8 text-center max-w-md w-full">
+                <div class="text-6xl mb-4">🎉</div>
+                <h2 class="text-3xl font-bold text-gray-800 mb-4">Purchase Successful!</h2>
+                <p class="text-gray-600 mb-6">Congratulations! You have successfully purchased this artwork. A confirmation email has been sent to your address.</p>
+                <div id="purchasedArtwork" class="mb-6">
+                    <!-- Purchased artwork details will be shown here -->
+                </div>
+                <button onclick="showGallery()" class="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-lg font-semibold transition-colors">
+                    Continue Shopping
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bid Modal -->
+    <div id="bidModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-xl p-6 max-w-md w-full mx-4">
+            <h3 class="text-xl font-semibold text-gray-800 mb-4">Place Your Bid</h3>
+            <div id="bidArtworkInfo" class="mb-4">
+                <!-- Artwork info will be displayed here -->
+            </div>
+            <form id="bidForm" onsubmit="placeBid(event)">
+                <div class="mb-4">
+                    <label class="block text-gray-700 text-sm font-medium mb-2">Your Bid ($)</label>
+                    <input type="number" id="bidAmount" required min="1" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                    <p class="text-sm text-gray-500 mt-1">Minimum bid: $<span id="minBid">0</span></p>
+                </div>
+                <div class="flex space-x-3">
+                    <button type="button" onclick="closeBidModal()" class="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-700 py-2 rounded-lg font-medium transition-colors">
+                        Cancel
+                    </button>
+                    <button type="submit" class="flex-1 bg-green-600 hover:bg-green-700 text-white py-2 rounded-lg font-medium transition-colors">
+                        Place Bid
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Global state
+        let currentUser = null;
+        let artworks = [];
+        let currentFilter = 'all';
+        let currentBidArtwork = null;
+        let currentCheckoutArtwork = null;
+
+        // Sample artworks data
+        const sampleArtworks = [
+            {
+                id: 1,
+                title: "Digital Dreams",
+                description: "A vibrant digital landscape exploring the boundaries of imagination",
+                category: "digital",
+                price: 150,
+                saleType: "fixed",
+                artist: "Alex Chen",
+                image: "🎨",
+                timeRemaining: null,
+                sold: false,
+                soldTo: null
+            },
+            {
+                id: 2,
+                title: "Handcrafted Serenity",
+                description: "Traditional watercolor painting with modern touches",
+                category: "handcraft",
+                price: 200,
+                saleType: "auction",
+                artist: "Maria Rodriguez",
+                image: "🖼",
+                currentBid: 180,
+                timeRemaining: "23h 45m",
+                sold: false,
+                soldTo: null
+            },
+            {
+                id: 3,
+                title: "3D Abstract",
+                description: "Complex 3D rendered abstract composition",
+                category: "3d",
+                price: 300,
+                saleType: "fixed",
+                artist: "David Kim",
+                image: "🎭",
+                timeRemaining: null,
+                sold: false,
+                soldTo: null
+            }
+        ];
+
+        // Initialize the app
+        function init() {
+            artworks = [...sampleArtworks];
+            showHomePage();
+        }
+
+        // Navigation functions
+        function showHomePage() {
+            hideAllPages();
+            document.getElementById('homePage').classList.remove('hidden');
+        }
+
+        function showLoginPage() {
+            hideAllPages();
+            document.getElementById('loginPage').classList.remove('hidden');
+        }
+
+        function showArtistDashboard() {
+            hideAllPages();
+            document.getElementById('artistDashboard').classList.remove('hidden');
+            displayArtistArtworks();
+        }
+
+        function showGallery() {
+            hideAllPages();
+            document.getElementById('buyerGallery').classList.remove('hidden');
+            displayGallery();
+        }
+
+        function showCheckout(artworkId) {
+            const artwork = artworks.find(art => art.id === artworkId);
+            if (artwork) {
+                currentCheckoutArtwork = artwork;
+                hideAllPages();
+                document.getElementById('checkoutPage').classList.remove('hidden');
+                displayCheckoutArtwork(artwork);
+            }
+        }
+
+        function hideAllPages() {
+            const pages = ['homePage', 'loginPage', 'artistDashboard', 'buyerGallery', 'checkoutPage', 'purchaseSuccess'];
+            pages.forEach(page => {
+                document.getElementById(page).classList.add('hidden');
+            });
+        }
+
+        // Login handling
+        function handleLogin(event) {
+            event.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            const userType = document.getElementById('userType').value;
+
+            // Simple validation (in real app, this would be server-side)
+            if (email && password && userType) {
+                currentUser = {
+                    email: email,
+                    type: userType,
+                    name: email.split('@')[0]
+                };
+
+                // Update UI
+                document.getElementById('userWelcome').textContent = Welcome, ${currentUser.name}!;
+                document.getElementById('userWelcome').classList.remove('hidden');
+                document.getElementById('loginBtn').classList.add('hidden');
+                document.getElementById('logoutBtn').classList.remove('hidden');
+
+                // Redirect based on user type
+                if (userType === 'artist') {
+                    showArtistDashboard();
+                } else {
+                    showGallery();
+                }
+
+                // Reset form
+                document.getElementById('loginForm').reset();
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            document.getElementById('userWelcome').classList.add('hidden');
+            document.getElementById('loginBtn').classList.remove('hidden');
+            document.getElementById('logoutBtn').classList.add('hidden');
+            showHomePage();
+        }
+
+        // Artist functions
+        function toggleAuctionFields() {
+            const saleType = document.getElementById('saleType').value;
+            const auctionFields = document.getElementById('auctionFields');
+            
+            if (saleType === 'auction') {
+                auctionFields.classList.remove('hidden');
+                document.getElementById('startingBid').required = true;
+            } else {
+                auctionFields.classList.add('hidden');
+                document.getElementById('startingBid').required = false;
+            }
+        }
+
+        function handleUpload(event) {
+            event.preventDefault();
+            
+            const imageFile = document.getElementById('artworkImage').files[0];
+            let imageUrl = getRandomEmoji(); // Fallback to emoji
+            
+            if (imageFile) {
+                // Create a URL for the uploaded image
+                imageUrl = URL.createObjectURL(imageFile);
+            }
+            
+            const newArtwork = {
+                id: Date.now(),
+                title: document.getElementById('artTitle').value,
+                description: document.getElementById('artDescription').value,
+                category: document.getElementById('artCategory').value,
+                price: parseInt(document.getElementById('artPrice').value),
+                saleType: document.getElementById('saleType').value,
+                artist: currentUser.name,
+                image: imageUrl,
+                isImageFile: !!imageFile,
+                currentBid: document.getElementById('saleType').value === 'auction' ? parseInt(document.getElementById('startingBid').value || document.getElementById('artPrice').value) : null,
+                timeRemaining: document.getElementById('saleType').value === 'auction' ? '24h 00m' : null,
+                sold: false,
+                soldTo: null
+            };
+
+            artworks.push(newArtwork);
+            document.getElementById('uploadForm').reset();
+            document.getElementById('imagePreview').classList.add('hidden');
+            displayArtistArtworks();
+            alert('Artwork uploaded successfully!');
+        }
+
+        function getRandomEmoji() {
+            const emojis = ['🎨', '🖼', '🎭', '🌟', '💎', '🎪', '🌈', '✨', '🎯', '🎲'];
+            return emojis[Math.floor(Math.random() * emojis.length)];
+        }
+
+        function displayArtistArtworks() {
+            const container = document.getElementById('artistArtworks');
+            const userArtworks = artworks.filter(art => art.artist === currentUser.name);
+            
+            if (userArtworks.length === 0) {
+                container.innerHTML = '<p class="text-gray-500 text-center col-span-2">No artworks uploaded yet. Upload your first masterpiece!</p>';
+                return;
+            }
+
+            container.innerHTML = userArtworks.map(artwork => `
+                <div class="bg-gray-50 rounded-lg p-4 art-card ${artwork.sold ? 'border-2 border-green-500' : ''}">
+                    <div class="mb-2 text-center">
+                        ${artwork.isImageFile ? 
+                            <img src="${artwork.image}" alt="${artwork.title}" class="w-full h-32 object-cover rounded-lg"> :
+                            <div class="text-4xl">${artwork.image}</div>
+                        }
+                    </div>
+                    ${artwork.sold ? '<div class="bg-green-100 text-green-800 text-xs font-semibold px-2 py-1 rounded mb-2 text-center">SOLD</div>' : ''}
+                    <h4 class="font-semibold text-gray-800 mb-1">${artwork.title}</h4>
+                    <p class="text-sm text-gray-600 mb-2">${artwork.description}</p>
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="bg-blue-100 text-blue-800 px-2 py-1 rounded">${artwork.category}</span>
+                        <span class="font-semibold text-green-600">$${artwork.price}</span>
+                    </div>
+                    ${artwork.sold ? <p class="text-xs text-gray-500 mt-2">Sold to: ${artwork.soldTo}</p> : ''}
+                    ${artwork.saleType === 'auction' && !artwork.sold ? `
+                        <div class="mt-2 text-sm">
+                            <span class="text-orange-600 bid-animation">🔥 Current bid: $${artwork.currentBid}</span>
+                            <div class="text-gray-500">${artwork.timeRemaining} remaining</div>
+                        </div>
+                    ` : ''}
+                </div>
+            `).join('');
+        }
+
+        // Buyer functions
+        function displayGallery() {
+            const container = document.getElementById('galleryGrid');
+            // Only show unsold artworks to buyers
+            const availableArtworks = artworks.filter(art => !art.sold);
+            const filteredArtworks = currentFilter === 'all' ? availableArtworks : availableArtworks.filter(art => art.category === currentFilter);
+            
+            if (filteredArtworks.length === 0) {
+                container.innerHTML = '<p class="text-gray-500 text-center col-span-3">No artworks found in this category.</p>';
+                return;
+            }
+
+            container.innerHTML = filteredArtworks.map(artwork => `
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden art-card">
+                    <div class="p-6 text-center">
+                        <div class="mb-4">
+                            ${artwork.isImageFile ? 
+                                <img src="${artwork.image}" alt="${artwork.title}" class="w-full h-48 object-cover rounded-lg mx-auto"> :
+                                <div class="text-6xl">${artwork.image}</div>
+                            }
+                        </div>
+                        <h3 class="text-xl font-semibold text-gray-800 mb-2">${artwork.title}</h3>
+                        <p class="text-gray-600 mb-4">${artwork.description}</p>
+                        <div class="space-y-2 mb-4">
+                            <div class="flex justify-between">
+                                <span class="text-gray-500">Artist:</span>
+                                <span class="font-medium">${artwork.artist}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-500">Category:</span>
+                                <span class="bg-blue-100 text-blue-800 px-2 py-1 rounded text-sm">${artwork.category}</span>
+                            </div>
+                            ${artwork.saleType === 'auction' ? `
+                                <div class="flex justify-between">
+                                    <span class="text-gray-500">Current Bid:</span>
+                                    <span class="font-semibold text-green-600">$${artwork.currentBid}</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-500">Time Left:</span>
+                                    <span class="text-orange-600 bid-animation">${artwork.timeRemaining}</span>
+                                </div>
+                            ` : `
+                                <div class="flex justify-between">
+                                    <span class="text-gray-500">Price:</span>
+                                    <span class="font-semibold text-green-600">$${artwork.price}</span>
+                                </div>
+                            `}
+                        </div>
+                        ${artwork.saleType === 'auction' ? `
+                            <button onclick="openBidModal(${artwork.id})" class="w-full bg-orange-600 hover:bg-orange-700 text-white py-2 rounded-lg font-medium transition-colors">
+                                Place Bid
+                            </button>
+                        ` : `
+                            <button onclick="showCheckout(${artwork.id})" class="w-full bg-green-600 hover:bg-green-700 text-white py-2 rounded-lg font-medium transition-colors">
+                                Buy Now
+                            </button>
+                        `}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function filterCategory(category) {
+            currentFilter = category;
+            
+            // Update active filter button
+            document.querySelectorAll('.category-filter').forEach(btn => {
+                btn.classList.remove('active', 'bg-blue-100', 'text-blue-800');
+            });
+            event.target.classList.add('active', 'bg-blue-100', 'text-blue-800');
+            
+            displayGallery();
+        }
+
+        // Checkout functions
+        function displayCheckoutArtwork(artwork) {
+            document.getElementById('checkoutArtwork').innerHTML = `
+                <div class="mb-4">
+                    ${artwork.isImageFile ? 
+                        <img src="${artwork.image}" alt="${artwork.title}" class="w-full h-64 object-cover rounded-lg mx-auto"> :
+                        <div class="text-8xl mb-4">${artwork.image}</div>
+                    }
+                </div>
+                <h3 class="text-2xl font-bold text-gray-800 mb-2">${artwork.title}</h3>
+                <p class="text-gray-600 mb-4">${artwork.description}</p>
+                <div class="space-y-2 text-left">
+                    <div class="flex justify-between">
+                        <span class="text-gray-500">Artist:</span>
+                        <span class="font-medium">${artwork.artist}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-gray-500">Category:</span>
+                        <span class="bg-blue-100 text-blue-800 px-2 py-1 rounded text-sm">${artwork.category}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-gray-500">Price:</span>
+                        <span class="font-semibold text-green-600 text-xl">$${artwork.price}</span>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('checkoutTotal').textContent = $${artwork.price};
+        }
+
+        function processPayment(event) {
+            event.preventDefault();
+            
+            if (currentCheckoutArtwork) {
+                // Mark artwork as sold
+                const artworkIndex = artworks.findIndex(art => art.id === currentCheckoutArtwork.id);
+                artworks[artworkIndex].sold = true;
+                artworks[artworkIndex].soldTo = currentUser ? currentUser.name : 'Anonymous Buyer';
+                
+                // Show success page
+                showPurchaseSuccess(currentCheckoutArtwork);
+                currentCheckoutArtwork = null;
+            }
+        }
+
+        function showPurchaseSuccess(artwork) {
+            hideAllPages();
+            document.getElementById('purchaseSuccess').classList.remove('hidden');
+            
+            document.getElementById('purchasedArtwork').innerHTML = `
+                <div class="bg-gray-50 rounded-lg p-4 mb-4">
+                    <div class="mb-2 text-center">
+                        ${artwork.isImageFile ? 
+                            <img src="${artwork.image}" alt="${artwork.title}" class="w-24 h-24 object-cover rounded-lg mx-auto"> :
+                            <div class="text-4xl">${artwork.image}</div>
+                        }
+                    </div>
+                    <h3 class="font-semibold text-gray-800 text-center">${artwork.title}</h3>
+                    <p class="text-gray-600 text-center">by ${artwork.artist}</p>
+                    <p class="text-green-600 font-semibold text-center text-xl">$${artwork.price}</p>
+                </div>
+            `;
+        }
+
+        // Bidding functions
+        function openBidModal(artworkId) {
+            currentBidArtwork = artworks.find(art => art.id === artworkId);
+            if (currentBidArtwork) {
+                document.getElementById('bidArtworkInfo').innerHTML = `
+                    <div class="text-center mb-4">
+                        <div class="text-3xl mb-2">${currentBidArtwork.image}</div>
+                        <h4 class="font-semibold">${currentBidArtwork.title}</h4>
+                        <p class="text-gray-600">by ${currentBidArtwork.artist}</p>
+                        <p class="text-orange-600 font-semibold">Current bid: $${currentBidArtwork.currentBid}</p>
+                    </div>
+                `;
+                
+                document.getElementById('minBid').textContent = currentBidArtwork.currentBid + 1;
+                document.getElementById('bidAmount').min = currentBidArtwork.currentBid + 1;
+                document.getElementById('bidModal').classList.remove('hidden');
+                document.getElementById('bidModal').classList.add('flex');
+            }
+        }
+
+        function closeBidModal() {
+            document.getElementById('bidModal').classList.add('hidden');
+            document.getElementById('bidModal').classList.remove('flex');
+            document.getElementById('bidForm').reset();
+            currentBidArtwork = null;
+        }
+
+        function placeBid(event) {
+            event.preventDefault();
+            const bidAmount = parseInt(document.getElementById('bidAmount').value);
+            
+            if (bidAmount > currentBidArtwork.currentBid) {
+                // Update the artwork with new bid
+                const artworkIndex = artworks.findIndex(art => art.id === currentBidArtwork.id);
+                artworks[artworkIndex].currentBid = bidAmount;
+                
+                alert(Bid placed successfully! You are now the highest bidder at $${bidAmount});
+                closeBidModal();
+                displayGallery();
+            } else {
+                alert('Your bid must be higher than the current bid!');
+            }
+        }
+
+        // Image preview functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const imageInput = document.getElementById('artworkImage');
+            if (imageInput) {
+                imageInput.addEventListener('change', function(event) {
+                    const file = event.target.files[0];
+                    const preview = document.getElementById('imagePreview');
+                    const previewImg = document.getElementById('previewImg');
+                    
+                    if (file) {
+                        const reader = new FileReader();
+                        reader.onload = function(e) {
+                            previewImg.src = e.target.result;
+                            preview.classList.remove('hidden');
+                        };
+                        reader.readAsDataURL(file);
+                    } else {
+                        preview.classList.add('hidden');
+                    }
+                });
+            }
+        });
+
+        // Initialize the app when page loads
+        init();
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'982835aca3a7a8f9',t:'MTc1ODQ0MzUyMi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script>
+
+</body>
+</html>
